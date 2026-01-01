@@ -1,0 +1,51 @@
+# SGLang Runner 配置示例 - Bench One Batch 单批次性能测试
+# 用于测试不同 batch size 下的延迟和吞吐
+
+name: "bench-one-batch-test"
+
+# sglang 源码目录
+sglang_dir: "/workspace/sglang"
+
+model:
+  path: "/root/.cache/huggingface/hub/models--nvidia--DeepSeek-R1-0528-NVFP4-v2/snapshots/25a138f28f49022958b9f2d205f9b7de0cdb6e18"
+  served_name: "dsr1"
+
+backend:
+  environment:
+    FLASHINFER_DISABLE_VERSION_CHECK: "1"
+    PYTHONUNBUFFERED: "1"
+  
+  sglang_config:
+    tensor-parallel-size: 4
+    attention-backend: trtllm_mla
+    moe-runner-backend: flashinfer_trtllm
+    quantization: modelopt_fp4
+    kv-cache-dtype: fp8_e4m3
+    port: 30000
+
+# Benchmark 配置 - Bench One Batch
+# 注意: 这个 benchmark 会连接到已启动的 server
+benchmark:
+  type: "bench_one_batch"
+  
+  # 连接到已运行的 server
+  base_url: "http://127.0.0.1:30000"
+  
+  # 测试不同的 batch size
+  batch_size: [1, 8, 16, 32, 64]
+  
+  # 输入输出长度
+  input_len: [1024, 2048]
+  output_len: [16, 64]
+  
+  # 其他配置
+  skip_warmup: false
+  show_report: true
+  temperature: 0.0
+  run_name: "batch_perf_test"
+  
+  # 如果需要 profiling
+  # profile: true
+  # profile_steps: 5
+  # profile_by_stage: true
+

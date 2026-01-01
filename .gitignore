@@ -1,0 +1,4 @@
+# Ignore results directories
+results/
+batch_results/
+

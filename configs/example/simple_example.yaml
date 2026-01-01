@@ -1,0 +1,23 @@
+# SGLang Runner 简单配置示例
+# 最小化配置，只包含必要参数
+
+name: "simple-test"
+
+model:
+  path: "/path/to/your/model"
+  served_name: "my-model"
+
+backend:
+  sglang_config:
+    tensor-parallel-size: 4
+    attention-backend: trtllm_mla
+    quantization: modelopt_fp4
+    kv-cache-dtype: fp8_e4m3
+
+benchmark:
+  type: "longbench_v2"
+  port: 30000
+  max_context_length: 128000
+  max_tokens: 16384
+  num_threads: 8
+

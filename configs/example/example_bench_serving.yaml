@@ -1,0 +1,47 @@
+# SGLang Runner 配置示例 - Bench Serving 性能测试
+# 用于测试服务吞吐量和延迟
+
+name: "bench-serving-test"
+
+# sglang 源码目录
+sglang_dir: "/workspace/sglang"
+
+model:
+  path: "/root/.cache/huggingface/hub/models--nvidia--DeepSeek-R1-0528-NVFP4-v2/snapshots/25a138f28f49022958b9f2d205f9b7de0cdb6e18"
+  served_name: "dsr1"
+
+backend:
+  environment:
+    FLASHINFER_DISABLE_VERSION_CHECK: "1"
+    PYTHONUNBUFFERED: "1"
+  
+  sglang_config:
+    tensor-parallel-size: 4
+    data-parallel-size: 4
+    expert-parallel-size: 4
+    enable-dp-attention: true
+    attention-backend: trtllm_mla
+    moe-runner-backend: flashinfer_trtllm
+    quantization: modelopt_fp4
+    kv-cache-dtype: fp8_e4m3
+    port: 30000
+
+# Benchmark 配置 - Bench Serving
+benchmark:
+  type: "bench_serving"
+  host: "127.0.0.1"
+  port: 30000
+  backend: "sglang"
+  
+  # 使用随机数据
+  dataset_name: "random"
+  input_len: 1024
+  output_len: 256
+  random_range_ratio: 0.5
+  
+  # 请求配置
+  num_prompts: 500
+  # request_rate: 10.0  # 不设置则尽可能快
+  
+  disable_tqdm: false
+

@@ -1,0 +1,43 @@
+# SGLang Runner 配置示例 - GSM8K 数学推理评测
+# 命令: python3 benchmark/gsm8k/bench_sglang.py --num-shots 20 --num-questions 1319 --parallel 1319
+
+name: "gsm8k-test"
+
+# sglang 源码目录 (GSM8K benchmark 需要在此目录下运行)
+sglang_dir: "/workspace/sglang"
+
+model:
+  path: "/root/.cache/huggingface/hub/models--nvidia--DeepSeek-R1-0528-NVFP4-v2/snapshots/25a138f28f49022958b9f2d205f9b7de0cdb6e18"
+  served_name: "dsr1"
+
+backend:
+  environment:
+    FLASHINFER_DISABLE_VERSION_CHECK: "1"
+    PYTHONUNBUFFERED: "1"
+  
+  sglang_config:
+    tensor-parallel-size: 4
+    data-parallel-size: 4
+    expert-parallel-size: 4
+    enable-dp-attention: true
+    attention-backend: trtllm_mla
+    moe-runner-backend: flashinfer_trtllm
+    quantization: modelopt_fp4
+    kv-cache-dtype: fp8_e4m3
+    port: 30000
+
+# Benchmark 配置 - GSM8K
+benchmark:
+  type: "gsm8k"
+  host: "http://127.0.0.1"
+  port: 30000
+  backend: "sglang"
+  
+  # GSM8K 评测参数
+  num_shots: 20           # Few-shot 样本数
+  num_questions: 1319     # 问题数量 (GSM8K 测试集共 1319 题)
+  parallel: 1319          # 并行数 (通常设为与问题数相同)
+  
+  # 快速测试可以减少问题数
+  # num_questions: 100
+  # parallel: 100

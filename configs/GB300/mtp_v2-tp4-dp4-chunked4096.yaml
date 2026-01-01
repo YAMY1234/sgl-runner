@@ -1,0 +1,65 @@
+# SGLang Runner 配置示例 - Aggregated 模式
+# 这个配置用于 TP4 + DP4 + EP4 的聚合场景
+
+name: "mtp_v2-tp4-dp4-ep4-chunked4096"
+
+# sglang 源码目录 (用于需要在 sglang 目录下运行的 benchmark)
+sglang_dir: "/workspace/sglang"
+
+# 模型配置
+model:
+  path: "/root/.cache/huggingface/hub/models--nvidia--DeepSeek-R1-0528-NVFP4-v2/snapshots/25a138f28f49022958b9f2d205f9b7de0cdb6e18"
+  served_name: "dsr1"
+
+# 后端配置
+backend:
+  # 环境变量
+  environment:
+    FLASHINFER_DISABLE_VERSION_CHECK: "1"
+    PYTHONUNBUFFERED: "1"
+    SGLANG_DISABLE_TP_MEMORY_INBALANCE_CHECK: "1"
+    SGLANG_FLASHINFER_FP4_GEMM_BACKEND: "cutlass"
+    TORCH_DISTRIBUTED_DEFAULT_TIMEOUT: "1800"
+    SGLANG_ENABLE_SPEC_V2: '1'
+  
+  # SGLang server 配置参数
+  sglang_config:
+    # 并行配置
+    tensor-parallel-size: 4
+    data-parallel-size: 4
+    # expert-parallel-size: 4
+    enable-dp-attention: true
+    moe-dense-tp-size: 1
+    
+    # Attention 配置
+    attention-backend: trtllm_mla
+    moe-runner-backend: flashinfer_trtllm
+    
+    # 量化配置
+    quantization: modelopt_fp4
+    kv-cache-dtype: fp8_e4m3
+    
+    # 内存和批处理配置
+    mem-fraction-static: 0.80
+    chunked-prefill-size: 4096
+    disable-radix-cache: true
+    
+    # Speculative decoding 配置
+    speculative-algorithm: EAGLE
+    speculative-num-steps: 2
+    speculative-eagle-topk: 1
+    speculative-num-draft-tokens: 3
+    
+    # 网络配置
+    port: 30000
+    host: "127.0.0.1"
+
+# Benchmark 配置 - LongBench V2
+benchmark:
+  type: "longbench_v2"
+  host: "127.0.0.1"
+  port: 30000
+  model: "nvidia/DeepSeek-R1-0528-NVFP4-v2"
+  max_context_length: 128000
+  max_tokens: 16384
+  num_threads: 16

@@ -1,0 +1,106 @@
+# SGLang Runner 完整配置模板
+# 包含所有可用选项及其说明
+
+name: "full-config-template"
+
+# ============================================================
+# 模型配置
+# ============================================================
+model:
+  # 模型路径 (必填)
+  path: "/root/.cache/huggingface/hub/models--nvidia--DeepSeek-R1-0528-NVFP4-v2/snapshots/25a138f28f49022958b9f2d205f9b7de0cdb6e18"
+  # 服务名称
+  served_name: "dsr1"
+
+# ============================================================
+# 后端配置
+# ============================================================
+backend:
+  # 环境变量 (可选)
+  environment:
+    # FlashInfer 相关
+    FLASHINFER_DISABLE_VERSION_CHECK: "1"
+    FLASHINFER_WORKSPACE_BASE: "/configs/flashinfer-cache"
+    SGLANG_FLASHINFER_FP4_GEMM_BACKEND: "cutlass"
+    
+    # NCCL 相关
+    NCCL_CUMEM_ENABLE: "1"
+    NCCL_MNNVL_ENABLE: "1"
+    
+    # SGLang 相关
+    SGLANG_DISABLE_TP_MEMORY_INBALANCE_CHECK: "1"
+    SGLANG_ENABLE_JIT_DEEPGEMM: "false"
+    
+    # Python/Torch 相关
+    PYTHONUNBUFFERED: "1"
+    TORCH_DISTRIBUTED_DEFAULT_TIMEOUT: "1800"
+  
+  # SGLang server 配置参数
+  sglang_config:
+    # ========== 并行配置 ==========
+    tensor-parallel-size: 4        # TP 大小
+    data-parallel-size: 4          # DP 大小
+    expert-parallel-size: 4        # EP 大小 (MoE)
+    moe-dense-tp-size: 1           # MoE Dense TP
+    enable-dp-attention: true      # 启用 DP attention
+    
+    # ========== 网络配置 ==========
+    host: "127.0.0.1"
+    port: 30000
+    
+    # ========== Attention 后端 ==========
+    attention-backend: trtllm_mla
+    moe-runner-backend: flashinfer_trtllm
+    
+    # ========== 量化配置 ==========
+    quantization: modelopt_fp4
+    kv-cache-dtype: fp8_e4m3
+    
+    # ========== 内存配置 ==========
+    mem-fraction-static: 0.80      # 静态内存比例
+    
+    # ========== 批处理配置 ==========
+    chunked-prefill-size: 8192     # 分块 prefill 大小 (-1 表示禁用)
+    max-prefill-tokens: 16384      # 最大 prefill tokens
+    disable-radix-cache: true      # 禁用 radix cache
+    
+    # ========== Speculative Decoding ==========
+    speculative-algorithm: EAGLE
+    speculative-num-steps: 2
+    speculative-eagle-topk: 1
+    speculative-num-draft-tokens: 3
+    
+    # ========== CUDA Graph ==========
+    cuda-graph-max-bs: 512         # CUDA graph 最大 batch size
+    
+    # ========== 上下文长度 ==========
+    context-length: 163840         # 最大上下文长度
+    
+    # ========== 其他选项 ==========
+    trust-remote-code: true
+    watchdog-timeout: 300
+
+# ============================================================
+# Benchmark 配置
+# ============================================================
+benchmark:
+  # Benchmark 类型
+  type: "longbench_v2"  # 可选: longbench_v2, mmlu, humaneval 等
+  
+  # 连接配置
+  host: "127.0.0.1"
+  port: 30000
+  
+  # 模型名称 (用于 benchmark 请求)
+  model: "nvidia/DeepSeek-R1-0528-NVFP4-v2"
+  
+  # 生成配置
+  max_context_length: 128000   # 最大上下文长度
+  max_tokens: 16384            # 最大生成 tokens
+  
+  # 并发配置
+  num_threads: 16              # 并发线程数
+  
+  # 可选: 限制问题数量 (用于快速测试)
+  # num_questions: 10
+

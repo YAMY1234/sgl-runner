@@ -1,0 +1,36 @@
+# SGLang Batch Runner 配置文件
+# 用法: python batch_runner.py --batch configs/batch_GB300.yaml
+
+# 默认超时时间（秒），每个任务最多运行这么长时间
+# 1800 = 30 分钟
+default_timeout: 1800
+
+# 任务间隔时间（秒），每个任务完成后等待多久再执行下一个
+task_interval: 10
+
+# 任务列表
+# 可以是简单的配置文件路径（相对于此文件所在目录）
+# 也可以是包含额外参数的字典
+tasks:
+  # 简单形式：只指定配置文件路径
+  - GB300/mtp_v2-tp4-dp4-ep4-chunked8192.yaml
+  - GB300/mtp_v2-tp4-dp4-ep4-chunked16384.yaml
+  
+  # 详细形式：可以指定更多参数
+  - config: GB300/mtp_v2-tp4-chunked8192.yaml
+    name: "MTP-V2 TP4 Chunked8K"  # 可选，自定义名称
+    timeout: 2400                  # 可选，覆盖默认超时（40分钟）
+  
+  - config: GB300/mtp_v2-tp4-chunked16384.yaml
+    name: "MTP-V2 TP4 Chunked16K"
+    timeout: 2400
+  
+  # 跳过某个任务（不执行但记录在结果中）
+  # - config: GB300/some_other_config.yaml
+  #   skip: true
+  
+  # 传递额外参数给 runner.py
+  # - config: GB300/some_config.yaml
+  #   extra_args: ["--output-dir", "custom_results"]
+
+

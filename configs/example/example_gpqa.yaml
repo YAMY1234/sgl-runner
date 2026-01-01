@@ -1,0 +1,42 @@
+# SGLang Runner 配置示例 - GPQA 评测
+# 用于测试研究生级别科学问答能力
+
+name: "gpqa-test"
+
+# sglang 源码目录
+sglang_dir: "/workspace/sglang"
+
+model:
+  path: "/root/.cache/huggingface/hub/models--nvidia--DeepSeek-R1-0528-NVFP4-v2/snapshots/25a138f28f49022958b9f2d205f9b7de0cdb6e18"
+  served_name: "dsr1"
+
+backend:
+  environment:
+    FLASHINFER_DISABLE_VERSION_CHECK: "1"
+    PYTHONUNBUFFERED: "1"
+  
+  sglang_config:
+    tensor-parallel-size: 4
+    data-parallel-size: 4
+    expert-parallel-size: 4
+    enable-dp-attention: true
+    attention-backend: trtllm_mla
+    moe-runner-backend: flashinfer_trtllm
+    quantization: modelopt_fp4
+    kv-cache-dtype: fp8_e4m3
+    port: 30000
+
+# Benchmark 配置 - GPQA
+benchmark:
+  type: "gpqa"
+  host: "127.0.0.1"
+  port: 30000
+  model: "nvidia/DeepSeek-R1-0528-NVFP4-v2"
+  
+  num_threads: 64
+  max_tokens: 2048
+  temperature: 0.0
+  
+  # 快速测试可以限制样本数
+  # num_examples: 50
+
